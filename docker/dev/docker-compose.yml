@@ -1,0 +1,21 @@
+services:
+  web:
+    build: .
+    container_name: pc4-dev-web
+    ports:
+      - "8099:80"
+    volumes:
+      - ../../app:/var/www/html
+    depends_on:
+      - db
+
+  db:
+    image: mariadb:10.11
+    container_name: pc4-dev-db
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: pc4db
+      MYSQL_USER: pc4user
+      MYSQL_PASSWORD: pc4pass
+    volumes:
+      - ../../sql:/docker-entrypoint-initdb.d
