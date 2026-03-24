@@ -1,0 +1,45 @@
+services:
+  web:
+    build:
+      context: ..
+      dockerfile: Docker/Dockerfile
+    container_name: books_web_dev
+    ports:
+      - "8080:80"
+    volumes:
+      - ../app:/var/www/html
+    environment:
+      - DB_HOST=db
+      - DB_NAME=books_db
+      - DB_USER=books_user
+      - DB_PASS=books_pass
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - books_net_dev
+
+  db:
+    image: mysql:8.0
+    container_name: books_db_dev
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpass
+      MYSQL_DATABASE: books_db
+      MYSQL_USER: books_user
+      MYSQL_PASSWORD: books_pass
+    volumes:
+      - ../sql/init.sql:/docker-entrypoint-initdb.d/init.sql
+      - data_dev:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      retries: 5
+    networks:
+      - books_net_dev
+
+networks:
+  books_net_dev:
+    driver: bridge
+
+volumes:
+  data_dev:
